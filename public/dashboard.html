@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>老師儀表板 — 創辦人核心戰力評測</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans TC', -apple-system, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    min-height: 100vh;
+  }
+
+  /* Top bar */
+  .topbar {
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topbar h1 { font-size: 1.1rem; font-weight: 700; color: #f0c040; }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #f87171; display: inline-block; margin-right: 6px;
+  }
+  .status-dot.online { background: #34d399; }
+  .topbar-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .count-badge {
+    background: rgba(240,192,64,.15);
+    border: 1px solid rgba(240,192,64,.3);
+    color: #f0c040;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .btn-reset {
+    background: rgba(248,113,113,.15);
+    border: 1px solid rgba(248,113,113,.4);
+    color: #f87171;
+    padding: 6px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-reset:hover { background: rgba(248,113,113,.3); }
+  .btn-export {
+    background: rgba(52,211,153,.12);
+    border: 1px solid rgba(52,211,153,.35);
+    color: #34d399;
+    padding: 6px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-export:hover { background: rgba(52,211,153,.25); }
+
+  /* Summary row */
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    padding: 20px 24px;
+    border-bottom: 1px solid #21262d;
+  }
+  .stat-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-card .s-val { font-size: 2rem; font-weight: 800; }
+  .stat-card .s-label { font-size: 0.78rem; color: #8b949e; margin-top: 4px; }
+  .s-mature { color: #34d399; }
+  .s-warn   { color: #fbbf24; }
+  .s-danger { color: #f87171; }
+  .s-avg    { color: #f0c040; }
+
+  /* Chart */
+  .chart-section {
+    padding: 20px 24px;
+    border-bottom: 1px solid #21262d;
+  }
+  .section-title { font-size: 0.9rem; color: #8b949e; margin-bottom: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .dim-bars { display: flex; gap: 12px; align-items: flex-end; height: 100px; }
+  .dim-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .dim-bar-bg { width: 100%; background: #21262d; border-radius: 6px 6px 0 0; height: 80px; display: flex; align-items: flex-end; overflow: hidden; }
+  .dim-bar-fill { width: 100%; border-radius: 6px 6px 0 0; transition: height .4s; background: linear-gradient(180deg, #f0c040, #e8a000); }
+  .dim-bar-label { font-size: 0.68rem; color: #8b949e; text-align: center; line-height: 1.3; }
+  .dim-bar-val { font-size: 0.8rem; font-weight: 700; color: #f0c040; }
+
+  /* Score distribution */
+  .dist-section {
+    padding: 20px 24px;
+    border-bottom: 1px solid #21262d;
+  }
+  .dist-bars { display: flex; gap: 8px; }
+  .dist-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .dist-bg { width: 100%; background: #21262d; border-radius: 6px 6px 0 0; height: 60px; display: flex; align-items: flex-end; overflow: hidden; }
+  .dist-fill { width: 100%; border-radius: 6px 6px 0 0; transition: height .3s; }
+  .dist-fill.mature { background: #34d399; }
+  .dist-fill.warn   { background: #fbbf24; }
+  .dist-fill.danger { background: #f87171; }
+  .dist-label { font-size: 0.72rem; color: #8b949e; text-align: center; }
+  .dist-count { font-size: 0.85rem; font-weight: 700; }
+
+  /* Student list */
+  .list-section { padding: 20px 24px; }
+  .search-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .search-row input {
+    flex: 1;
+    min-width: 160px;
+    padding: 8px 14px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    color: #e6edf3;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .search-row input:focus { border-color: #f0c040; }
+  .sort-btn {
+    padding: 7px 14px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    color: #8b949e;
+    font-size: 0.82rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sort-btn.active { border-color: #f0c040; color: #f0c040; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  thead th {
+    background: #161b22;
+    padding: 10px 12px;
+    text-align: left;
+    color: #8b949e;
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid #30363d;
+    position: sticky;
+    top: 0;
+  }
+  tbody tr { border-bottom: 1px solid #21262d; transition: background .1s; }
+  tbody tr:hover { background: rgba(255,255,255,.03); }
+  td { padding: 10px 12px; vertical-align: middle; }
+  .level-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .lc-mature { background: rgba(52,211,153,.12); color: #34d399; border: 1px solid rgba(52,211,153,.3); }
+  .lc-warn   { background: rgba(251,191,36,.12);  color: #fbbf24; border: 1px solid rgba(251,191,36,.3); }
+  .lc-danger { background: rgba(248,113,113,.12); color: #f87171; border: 1px solid rgba(248,113,113,.3); }
+
+  .score-num { font-size: 1.1rem; font-weight: 800; }
+  .score-num.high { color: #34d399; }
+  .score-num.mid  { color: #fbbf24; }
+  .score-num.low  { color: #f87171; }
+
+  .dim-dots { display: flex; gap: 4px; }
+  .dd { width: 28px; height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; }
+  .dd.h { background: rgba(52,211,153,.15); color: #34d399; }
+  .dd.m { background: rgba(251,191,36,.15); color: #fbbf24; }
+  .dd.l { background: rgba(248,113,113,.15); color: #f87171; }
+
+  .time-col { color: #484f58; font-size: 0.78rem; white-space: nowrap; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #484f58;
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.9rem; }
+
+  .new-row { animation: highlight .8s ease-out; }
+  @keyframes highlight {
+    0%   { background: rgba(240,192,64,.2); }
+    100% { background: transparent; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>📊 創辦人核心戰力評測 — 老師儀表板</h1>
+  <div class="topbar-right">
+    <span id="ws-status"><span class="status-dot" id="dot"></span><span id="status-text">連線中…</span></span>
+    <span class="count-badge" id="count-badge">已收到 0 份</span>
+    <button class="btn-export" onclick="exportCSV()">匯出 CSV</button>
+    <button class="btn-reset" onclick="resetAll()">清除所有資料</button>
+  </div>
+</div>
+
+<div class="summary-row">
+  <div class="stat-card"><div class="s-val s-avg" id="s-avg">—</div><div class="s-label">平均分數</div></div>
+  <div class="stat-card"><div class="s-val s-mature" id="s-mature">0</div><div class="s-label">相對成熟（21-25）</div></div>
+  <div class="stat-card"><div class="s-val s-warn" id="s-warn">0</div><div class="s-label">帶傷上陣（16-20）</div></div>
+  <div class="stat-card"><div class="s-val s-danger" id="s-danger">0</div><div class="s-label">危險盲動（≤15）</div></div>
+</div>
+
+<div class="chart-section">
+  <div class="section-title">各維度平均分（滿分 5）</div>
+  <div class="dim-bars" id="dim-bars">
+    <!-- generated -->
+  </div>
+</div>
+
+<div class="dist-section">
+  <div class="section-title">分數分佈</div>
+  <div class="dist-bars">
+    <div class="dist-item"><div class="dist-bg"><div class="dist-fill danger" id="dist-danger" style="height:0%"></div></div><div class="dist-count s-danger" id="dc-danger">0</div><div class="dist-label">≤15 危險</div></div>
+    <div class="dist-item"><div class="dist-bg"><div class="dist-fill warn"   id="dist-warn"   style="height:0%"></div></div><div class="dist-count s-warn"   id="dc-warn">0</div><div class="dist-label">16-20 帶傷</div></div>
+    <div class="dist-item"><div class="dist-bg"><div class="dist-fill mature" id="dist-mature" style="height:0%"></div></div><div class="dist-count s-mature" id="dc-mature">0</div><div class="dist-label">21-25 成熟</div></div>
+  </div>
+</div>
+
+<div class="list-section">
+  <div class="section-title">學生名單</div>
+  <div class="search-row">
+    <input type="text" id="search-input" placeholder="搜尋姓名…" oninput="renderTable()">
+    <button class="sort-btn active" id="sort-time"  onclick="setSort('time')">依提交時間</button>
+    <button class="sort-btn"        id="sort-score" onclick="setSort('score')">依分數排序</button>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>姓名</th>
+        <th>總分</th>
+        <th>等級</th>
+        <th>各維度</th>
+        <th>提交時間</th>
+      </tr>
+    </thead>
+    <tbody id="student-table"></tbody>
+  </table>
+  <div class="empty-state" id="empty-state">
+    <div class="icon">📭</div>
+    <p>尚未收到任何學生提交<br>請學生開啟評測頁面並提交</p>
+  </div>
+</div>
+
+<script>
+const DIM_NAMES = ['產業熟悉度', '人脈資源', '財務底線', '實戰閱歷', '動機目標'];
+
+let submissions = [];
+let sortMode = 'time';
+let ws;
+
+function initWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}`);
+
+  ws.onopen = () => {
+    setStatus(true);
+    ws.send(JSON.stringify({ type: 'dashboard_join' }));
+  };
+  ws.onclose = () => {
+    setStatus(false);
+    setTimeout(initWS, 2000);
+  };
+  ws.onerror = () => setStatus(false);
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'all_submissions') {
+      submissions = msg.submissions;
+      refresh();
+    }
+    if (msg.type === 'new_submission') {
+      const idx = submissions.findIndex(s => s.id === msg.submission.id);
+      if (idx >= 0) submissions[idx] = msg.submission;
+      else submissions.push(msg.submission);
+      refresh(msg.submission.id);
+    }
+    if (msg.type === 'reset') {
+      submissions = [];
+      refresh();
+    }
+  };
+}
+
+function setStatus(online) {
+  document.getElementById('dot').className = 'status-dot' + (online ? ' online' : '');
+  document.getElementById('status-text').textContent = online ? '已連線' : '重連中…';
+}
+
+function refresh(newId) {
+  updateSummary();
+  updateDimBars();
+  updateDist();
+  renderTable(newId);
+}
+
+function updateSummary() {
+  const n = submissions.length;
+  document.getElementById('count-badge').textContent = `已收到 ${n} 份`;
+  document.getElementById('s-mature').textContent = submissions.filter(s => s.total >= 21).length;
+  document.getElementById('s-warn').textContent   = submissions.filter(s => s.total >= 16 && s.total < 21).length;
+  document.getElementById('s-danger').textContent = submissions.filter(s => s.total < 16).length;
+  if (n === 0) { document.getElementById('s-avg').textContent = '—'; return; }
+  const avg = (submissions.reduce((a, s) => a + s.total, 0) / n).toFixed(1);
+  document.getElementById('s-avg').textContent = avg;
+}
+
+function updateDimBars() {
+  const n = submissions.length;
+  const container = document.getElementById('dim-bars');
+  const avgs = DIM_NAMES.map((_, i) =>
+    n === 0 ? 0 : submissions.reduce((a, s) => a + s.scores[i], 0) / n
+  );
+  container.innerHTML = DIM_NAMES.map((name, i) => {
+    const pct = (avgs[i] / 5) * 100;
+    return `<div class="dim-bar-wrap">
+      <div class="dim-bar-val">${n === 0 ? '—' : avgs[i].toFixed(1)}</div>
+      <div class="dim-bar-bg"><div class="dim-bar-fill" style="height:${pct}%"></div></div>
+      <div class="dim-bar-label">${name}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateDist() {
+  const mature = submissions.filter(s => s.total >= 21).length;
+  const warn   = submissions.filter(s => s.total >= 16 && s.total < 21).length;
+  const danger = submissions.filter(s => s.total < 16).length;
+  const max = Math.max(mature, warn, danger, 1);
+  document.getElementById('dc-danger').textContent = danger;
+  document.getElementById('dc-warn').textContent   = warn;
+  document.getElementById('dc-mature').textContent  = mature;
+  document.getElementById('dist-danger').style.height = (danger / max * 100) + '%';
+  document.getElementById('dist-warn').style.height   = (warn   / max * 100) + '%';
+  document.getElementById('dist-mature').style.height  = (mature / max * 100) + '%';
+}
+
+function setSort(mode) {
+  sortMode = mode;
+  document.getElementById('sort-time').classList.toggle('active',  mode === 'time');
+  document.getElementById('sort-score').classList.toggle('active', mode === 'score');
+  renderTable();
+}
+
+function renderTable(newId) {
+  const query = document.getElementById('search-input').value.toLowerCase();
+  let list = submissions.filter(s => s.name.toLowerCase().includes(query));
+  if (sortMode === 'score') list = [...list].sort((a, b) => b.total - a.total);
+  else list = [...list].sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt));
+
+  document.getElementById('empty-state').style.display = list.length === 0 ? 'block' : 'none';
+
+  const tbody = document.getElementById('student-table');
+  tbody.innerHTML = list.map((s, idx) => {
+    let lvlClass, lvlText;
+    if (s.total >= 21)      { lvlClass = 'lc-mature'; lvlText = '相對成熟'; }
+    else if (s.total >= 16) { lvlClass = 'lc-warn';   lvlText = '帶傷上陣'; }
+    else                    { lvlClass = 'lc-danger';  lvlText = '危險盲動'; }
+
+    const scoreClass = s.total >= 21 ? 'high' : s.total >= 16 ? 'mid' : 'low';
+    const dots = s.scores.map(v => {
+      const c = v >= 4 ? 'h' : v >= 3 ? 'm' : 'l';
+      return `<div class="dd ${c}">${v}</div>`;
+    }).join('');
+
+    const time = new Date(s.submittedAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const isNew = s.id === newId ? ' class="new-row"' : '';
+
+    return `<tr${isNew}>
+      <td style="color:#484f58">${idx + 1}</td>
+      <td style="font-weight:600">${escHtml(s.name)}</td>
+      <td><span class="score-num ${scoreClass}">${s.total}</span><span style="color:#484f58;font-size:.75rem"> /25</span></td>
+      <td><span class="level-chip ${lvlClass}">${lvlText}</span></td>
+      <td><div class="dim-dots">${dots}</div></td>
+      <td class="time-col">${time}</td>
+    </tr>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function exportCSV() {
+  if (submissions.length === 0) { alert('尚無資料可匯出'); return; }
+  const header = ['姓名', '總分', '等級', '產業熟悉度', '人脈資源', '財務底線', '實戰閱歷', '動機目標', '提交時間'];
+  const rows = submissions.map(s => {
+    const lvl = s.total >= 21 ? '相對成熟' : s.total >= 16 ? '帶傷上陣' : '危險盲動';
+    return [s.name, s.total, lvl, ...s.scores, new Date(s.submittedAt).toLocaleString('zh-TW')];
+  });
+  const csv = [header, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `評測結果_${new Date().toLocaleDateString('zh-TW')}.csv`;
+  a.click();
+}
+
+function resetAll() {
+  if (!confirm('確定要清除所有學生資料？此操作無法復原。')) return;
+  ws.send(JSON.stringify({ type: 'reset_all' }));
+}
+
+initWS();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "founder-assessment",
+  "version": "1.0.0",
+  "description": "創辦人核心戰力自我檢核表 - 互動評測系統",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2"
+  }
+}
