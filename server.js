@@ -38,8 +38,8 @@ wss.on('connection', (ws) => {
       const entry = {
         id: msg.id,
         name: msg.name,
-        scores: msg.scores,      // [s1, s2, s3, s4, s5] 每維度1-5分
-        total: msg.scores.reduce((a, b) => a + b, 0),
+        scores: msg.scores,      // [s1..s5] 每維度2~10分
+        total: msg.total !== undefined ? msg.total : msg.scores.reduce((a, b) => a + b, 0),
         submittedAt: new Date().toISOString()
       };
       submissions.set(msg.id, entry);

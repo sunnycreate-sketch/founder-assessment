@@ -2,328 +2,499 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>創辦人核心戰力自我檢核表</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #F5C518;
+    --gold-dark: #D4A017;
+    --bg: #0E1117;
+    --card: #161B27;
+    --card2: #1C2333;
+    --border: rgba(255,255,255,0.08);
+    --text: #E8EDF5;
+    --muted: #8B96A8;
+    --green: #34D399;
+    --yellow: #FBBF24;
+    --red: #F87171;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
   body {
-    font-family: 'Noto Sans TC', -apple-system, sans-serif;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    font-family: -apple-system, 'SF Pro Display', 'PingFang TC', 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
     min-height: 100vh;
-    color: #e0e0e0;
-    padding: 20px;
+    padding: 0 0 48px;
+    -webkit-font-smoothing: antialiased;
   }
-  .container { max-width: 760px; margin: 0 auto; }
-  header {
-    text-align: center;
-    padding: 40px 0 30px;
-  }
-  header h1 {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #f0c040;
-    margin-bottom: 8px;
-    letter-spacing: 2px;
-  }
-  header p { color: #aaa; font-size: 0.95rem; line-height: 1.6; }
 
-  /* Name form */
-  #name-section {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 16px;
-    padding: 32px;
-    margin-bottom: 24px;
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(180deg, #0A0E18 0%, var(--bg) 100%);
+    padding: 48px 24px 36px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-tag {
+    display: inline-block;
+    background: rgba(245,197,24,0.12);
+    border: 1px solid rgba(245,197,24,0.3);
+    color: var(--gold);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 1px;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .header h1 span { color: var(--gold); }
+  .header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* ── Container ── */
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+
+  /* ── Name Section ── */
+  #name-section { padding-top: 32px; }
+  .name-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px;
     text-align: center;
   }
-  #name-section h2 { font-size: 1.1rem; margin-bottom: 16px; color: #ccc; }
-  #name-section input {
+  .name-card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+  .name-card p { color: var(--muted); font-size: 0.85rem; margin-bottom: 24px; }
+  .name-input {
     width: 100%;
-    max-width: 320px;
-    padding: 12px 18px;
-    border-radius: 10px;
-    border: 1.5px solid rgba(240,192,64,0.4);
-    background: rgba(255,255,255,0.08);
-    color: #fff;
+    padding: 14px 18px;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
     font-size: 1rem;
     outline: none;
+    margin-bottom: 16px;
     transition: border-color .2s;
-    display: block;
-    margin: 0 auto 16px;
+    -webkit-appearance: none;
   }
-  #name-section input:focus { border-color: #f0c040; }
-  .btn-start {
-    background: linear-gradient(90deg, #f0c040, #e8a000);
-    color: #1a1a2e;
+  .name-input:focus { border-color: var(--gold); }
+  .name-input::placeholder { color: var(--muted); }
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #0E1117;
     border: none;
-    padding: 12px 36px;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
+    letter-spacing: 1px;
     transition: transform .15s, opacity .15s;
   }
-  .btn-start:hover { transform: translateY(-2px); opacity: .9; }
+  .btn-primary:active { transform: scale(0.98); opacity: .9; }
 
-  /* Questions */
-  #quiz-section { display: none; }
-  .dimension {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 16px;
-    padding: 28px;
-    margin-bottom: 20px;
+  /* ── Progress ── */
+  .progress-wrap { padding: 28px 0 8px; }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
   }
-  .dim-header {
+  .progress-label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .progress-count { font-size: 0.82rem; font-weight: 700; color: var(--gold); }
+  .progress-track {
+    height: 5px;
+    background: var(--card2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+    border-radius: 999px;
+    transition: width .35s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  /* ── Dimension Card ── */
+  #quiz-section { display: none; }
+  .dim-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .dim-card-header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 14px;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
   }
   .dim-num {
-    background: #f0c040;
-    color: #1a1a2e;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #0E1117;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 0.95rem;
-    flex-shrink: 0;
+    font-size: 1rem;
   }
-  .dim-title { font-size: 1.1rem; font-weight: 700; color: #f0c040; }
-  .criteria {
-    background: rgba(0,0,0,0.2);
-    border-left: 3px solid rgba(240,192,64,0.4);
-    padding: 12px 16px;
-    border-radius: 0 8px 8px 0;
-    margin-bottom: 20px;
+  .dim-title-text {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.5px;
   }
-  .criteria p {
-    font-size: 0.88rem;
-    color: #bbb;
-    line-height: 1.7;
-    margin-bottom: 6px;
-  }
-  .criteria p:last-child { margin-bottom: 0; }
-  .criteria p::before { content: '• '; color: #f0c040; }
 
-  .score-label { font-size: 0.85rem; color: #aaa; margin-bottom: 10px; }
-  .score-row {
+  /* ── Sub Question ── */
+  .sub-question {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sub-question:last-child { border-bottom: none; }
+  .sub-q-label {
     display: flex;
+    align-items: flex-start;
     gap: 10px;
+    margin-bottom: 16px;
+  }
+  .sub-q-num {
+    min-width: 22px;
+    height: 22px;
+    background: rgba(245,197,24,0.12);
+    border: 1px solid rgba(245,197,24,0.25);
+    color: var(--gold);
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
     justify-content: center;
+    margin-top: 1px;
+  }
+  .sub-q-text {
+    font-size: 0.92rem;
+    color: #C8D0DC;
+    line-height: 1.65;
+    font-weight: 400;
+  }
+  .score-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
   }
   .score-btn {
-    width: 52px;
-    height: 52px;
-    border-radius: 12px;
-    border: 2px solid rgba(255,255,255,0.15);
-    background: rgba(255,255,255,0.05);
-    color: #ccc;
-    font-size: 1.2rem;
+    padding: 12px 4px 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--card2);
+    color: var(--muted);
+    font-size: 1.1rem;
     font-weight: 700;
     cursor: pointer;
     transition: all .15s;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 2px;
+    gap: 3px;
+    -webkit-appearance: none;
   }
-  .score-btn span.label { font-size: 0.5rem; color: #888; font-weight: 400; }
-  .score-btn:hover { border-color: #f0c040; color: #f0c040; background: rgba(240,192,64,0.1); }
+  .score-btn .hint {
+    font-size: 0.6rem;
+    font-weight: 500;
+    color: #555f70;
+    line-height: 1;
+    text-align: center;
+  }
+  .score-btn:active { transform: scale(0.95); }
   .score-btn.selected {
-    background: linear-gradient(135deg, #f0c040, #e8a000);
-    border-color: #f0c040;
-    color: #1a1a2e;
-    transform: scale(1.08);
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    border-color: var(--gold);
+    color: #0E1117;
+    transform: scale(1.04);
   }
-  .score-btn.selected span.label { color: #1a1a2e; }
+  .score-btn.selected .hint { color: rgba(14,17,23,0.6); }
 
-  .progress-bar-wrap {
-    background: rgba(255,255,255,0.08);
-    border-radius: 8px;
-    height: 6px;
-    margin: 24px 0 16px;
-  }
-  .progress-bar {
-    height: 100%;
-    border-radius: 8px;
-    background: linear-gradient(90deg, #f0c040, #e8a000);
-    transition: width .3s;
-    width: 0%;
-  }
-  .progress-text { text-align: center; font-size: 0.8rem; color: #888; margin-bottom: 24px; }
-
+  /* ── Submit ── */
+  .submit-wrap { padding: 8px 0 0; }
   .btn-submit {
-    display: block;
     width: 100%;
-    padding: 16px;
-    background: linear-gradient(90deg, #f0c040, #e8a000);
-    color: #1a1a2e;
+    padding: 17px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #0E1117;
     border: none;
-    border-radius: 12px;
-    font-size: 1.1rem;
+    border-radius: 14px;
+    font-size: 1.05rem;
     font-weight: 800;
     cursor: pointer;
     letter-spacing: 2px;
     transition: transform .15s, opacity .15s;
-    margin-top: 8px;
   }
-  .btn-submit:disabled { opacity: .4; cursor: not-allowed; transform: none; }
-  .btn-submit:not(:disabled):hover { transform: translateY(-2px); }
-
-  /* Result */
-  #result-section {
-    display: none;
+  .btn-submit:disabled { opacity: .35; cursor: not-allowed; }
+  .btn-submit:not(:disabled):active { transform: scale(0.98); }
+  .submit-hint {
     text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin-top: 10px;
   }
-  .result-card {
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 20px;
-    padding: 40px 32px;
-  }
-  .result-name { font-size: 1rem; color: #aaa; margin-bottom: 8px; }
-  .result-score {
-    font-size: 4rem;
-    font-weight: 800;
-    color: #f0c040;
-    line-height: 1;
-    margin-bottom: 4px;
-  }
-  .result-max { font-size: 1rem; color: #666; margin-bottom: 20px; }
-  .result-level {
-    display: inline-block;
-    padding: 8px 24px;
-    border-radius: 999px;
-    font-size: 1.1rem;
-    font-weight: 700;
-    margin-bottom: 12px;
-  }
-  .level-mature { background: rgba(52,211,153,0.15); color: #34d399; border: 1.5px solid #34d399; }
-  .level-warn   { background: rgba(251,191,36,0.15);  color: #fbbf24; border: 1.5px solid #fbbf24; }
-  .level-danger { background: rgba(248,113,113,0.15); color: #f87171; border: 1.5px solid #f87171; }
-  .result-desc { font-size: 0.9rem; color: #ccc; line-height: 1.7; margin-bottom: 28px; max-width: 480px; margin-left: auto; margin-right: auto; }
 
-  .dim-scores {
+  /* ── Result ── */
+  #result-section { display: none; padding-top: 28px; }
+  .result-hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 24px 28px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .result-name { font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; letter-spacing: 1px; }
+  .result-score-wrap { margin-bottom: 6px; }
+  .result-score { font-size: 5rem; font-weight: 900; line-height: 1; color: var(--gold); }
+  .result-max { font-size: 1rem; color: #3D4A5C; margin-bottom: 20px; }
+  .result-level {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .lv-mature { background: rgba(52,211,153,.12); color: var(--green); border: 1.5px solid rgba(52,211,153,.3); }
+  .lv-warn   { background: rgba(251,191,36,.12);  color: var(--yellow); border: 1.5px solid rgba(251,191,36,.3); }
+  .lv-danger { background: rgba(248,113,113,.12); color: var(--red);    border: 1.5px solid rgba(248,113,113,.3); }
+  .result-desc {
+    font-size: 0.9rem;
+    color: #9BA8B8;
+    line-height: 1.75;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  /* Dim score grid */
+  .dim-score-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 10px;
-    margin-bottom: 24px;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    margin-bottom: 16px;
   }
-  .dim-score-item {
-    background: rgba(0,0,0,0.2);
-    border-radius: 12px;
-    padding: 12px 8px;
+  .ds-item { text-align: center; }
+  .ds-name { font-size: 0.68rem; color: var(--muted); margin-bottom: 6px; line-height: 1.4; }
+  .ds-val { font-size: 1.5rem; font-weight: 800; }
+  .ds-sub { font-size: 0.62rem; color: #3D4A5C; }
+  .cv-high { color: var(--green); }
+  .cv-mid  { color: var(--yellow); }
+  .cv-low  { color: var(--red); }
+
+  /* Radar */
+  .radar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .radar-wrap { position: relative; max-width: 320px; margin: 0 auto; }
+
+  /* Retry */
+  .btn-retry {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: border-color .2s, color .2s;
+    margin-bottom: 16px;
     text-align: center;
   }
-  .dim-score-item .d-name { font-size: 0.7rem; color: #aaa; margin-bottom: 6px; line-height: 1.3; }
-  .dim-score-item .d-val { font-size: 1.4rem; font-weight: 800; }
-  .d-val.low { color: #f87171; }
-  .d-val.mid { color: #fbbf24; }
-  .d-val.high { color: #34d399; }
+  .btn-retry:active { border-color: var(--gold); color: var(--gold); }
 
   .result-note {
-    font-size: 0.82rem;
-    color: #777;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    padding-top: 20px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #2D3748;
+    padding: 0 0 8px;
   }
 
-  @media (max-width: 500px) {
-    .score-btn { width: 44px; height: 44px; font-size: 1rem; }
-    .dim-scores { grid-template-columns: repeat(3, 1fr); }
-    header h1 { font-size: 1.4rem; }
+  /* Alert banner */
+  .alert-banner {
+    background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.25);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: #F8A0A0;
+    line-height: 1.6;
+    margin-top: 12px;
+    display: none;
+  }
+  .alert-banner.show { display: block; }
+
+  @media (max-width: 380px) {
+    .score-btn { padding: 10px 2px 8px; font-size: 1rem; }
+    .dim-score-grid { grid-template-columns: repeat(3, 1fr); }
   }
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>創辦人核心戰力自我檢核表</h1>
-    <p>請針對以下 5 大維度誠實自評，每題 1-5 分，總分 25 分</p>
-  </header>
+
+<div class="header">
+  <div class="header-tag">Self Assessment</div>
+  <h1>創辦人<span>核心戰力</span><br>自我檢核表</h1>
+  <p>5 大維度 · 10 道題目 · 總分 50 分<br>誠實作答，精準診斷你的創業準備度</p>
+</div>
+
+<div class="wrap">
 
   <!-- Step 1: Name -->
   <div id="name-section">
-    <h2>請輸入您的姓名以開始評測</h2>
-    <input type="text" id="student-name" placeholder="請輸入姓名" maxlength="30" autocomplete="off">
-    <button class="btn-start" onclick="startQuiz()">開始評測</button>
+    <div class="name-card">
+      <h2>開始前，請輸入你的姓名</h2>
+      <p>評測結果將即時同步至老師端儀表板</p>
+      <input class="name-input" id="student-name" type="text" placeholder="請輸入姓名" maxlength="30" autocomplete="off">
+      <div class="alert-banner" id="name-alert">⚠️ 請輸入姓名後再開始</div>
+      <br><br>
+      <button class="btn-primary" onclick="startQuiz()">開始評測 →</button>
+    </div>
   </div>
 
   <!-- Step 2: Quiz -->
   <div id="quiz-section">
-    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
-    <div class="progress-text" id="progress-text">已完成 0 / 5 題</div>
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span class="progress-label">評測進度</span>
+        <span class="progress-count" id="progress-count">0 / 10 題</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
 
     <div id="questions-container"></div>
 
-    <button class="btn-submit" id="submit-btn" onclick="submitQuiz()" disabled>提交評測結果</button>
+    <div class="submit-wrap">
+      <button class="btn-submit" id="submit-btn" onclick="submitQuiz()" disabled>提交評測結果</button>
+      <div class="submit-hint" id="submit-hint">請完成所有 10 道題目後提交</div>
+    </div>
   </div>
 
   <!-- Step 3: Result -->
   <div id="result-section">
-    <div class="result-card">
+    <div class="result-hero">
       <div class="result-name" id="r-name"></div>
-      <div class="result-score" id="r-score"></div>
-      <div class="result-max">/ 25 分</div>
+      <div class="result-score-wrap">
+        <div class="result-score" id="r-score"></div>
+        <div class="result-max" id="r-max">/ 50 分</div>
+      </div>
       <div class="result-level" id="r-level"></div>
       <div class="result-desc" id="r-desc"></div>
-      <div class="dim-scores" id="r-dim-scores"></div>
-      <div class="result-note">您的結果已即時回傳，感謝完成評測！</div>
     </div>
+
+    <div class="dim-score-grid" id="r-dim-grid"></div>
+
+    <div class="radar-card">
+      <div class="card-title">能力雷達圖</div>
+      <div class="radar-wrap">
+        <canvas id="radar-chart"></canvas>
+      </div>
+    </div>
+
+    <button class="btn-retry" onclick="resetQuiz()">↺ 重新檢測</button>
+    <div class="result-note">結果已即時回傳 · 感謝完成評測</div>
   </div>
-</div>
+
+</div><!-- /wrap -->
 
 <script>
 const DIMENSIONS = [
   {
     title: '產業熟悉度',
-    criteria: [
+    questions: [
       '我深刻理解這個行業的內規、痛點與潛在利潤結構，而不是只站在消費者視角看表面。',
       '我清楚知道這個行業的客戶為什麼會買單，以及他們目前最不滿意替代方案的哪一點。'
     ]
   },
   {
     title: '人脈與資源掌握度',
-    criteria: [
+    questions: [
       '我手中已經掌握該產業核心的關鍵人脈（如供應商、核心通路、關鍵技術人才），且能隨時對接。',
       '當我遇到產業內的技術或法規瓶頸時，我知道打給誰能在 24 小時內得到真正的答案。'
     ]
   },
   {
     title: '財務與生存底線',
-    criteria: [
+    questions: [
       '我已經存夠（或準備好）至少 6 到 12 個月的個人與家庭基本生活費，就算公司前半年零收入，生活也不會陷入焦慮。',
       '我非常清楚自己個人的財務「防守線」，絕不會拿生活必需資金或高風險借貸來賭創業。'
     ]
   },
   {
     title: '實戰與管理閱歷',
-    criteria: [
+    questions: [
       '我具備足夠的社會閱歷與談判經驗，能成熟處理商業糾紛、客戶抱怨或團隊內部的利益衝突。',
       '我曾有過實際帶領團隊、專案管理或經手商務合約的經驗，理解如何驅動團隊與承擔決策後果。'
     ]
   },
   {
     title: '動機與終極目標',
-    criteria: [
+    questions: [
       '我手頭擁有一筆「輸得起」的創業啟動資金，且這筆資金的虧損不會摧毀我的財務信用。',
       '我確認創業是為了解決一個非我不可的市場問題，而不僅僅是為了逃避打卡上班或追求盲目的自由。'
     ]
   }
 ];
 
-const SCORE_LABELS = { 1: '完全\n沒有', 2: '較少', 3: '一般', 4: '較多', 5: '完全\n具備' };
-
-let scores = [0, 0, 0, 0, 0];
+// scores[dimIdx][qIdx] = 0~5
+let scores = [[0,0],[0,0],[0,0],[0,0],[0,0]];
 let studentName = '';
 let studentId = '';
 let ws;
+let radarChart = null;
 
 function initWS() {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -332,14 +503,17 @@ function initWS() {
     const msg = JSON.parse(e.data);
     if (msg.type === 'result') showResult(msg);
   };
-  ws.onerror = () => console.error('WebSocket 連線失敗');
 }
 
 function startQuiz() {
   const input = document.getElementById('student-name');
   studentName = input.value.trim();
-  if (!studentName) { input.focus(); input.style.borderColor = '#f87171'; return; }
-  studentId = 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  if (!studentName) {
+    document.getElementById('name-alert').classList.add('show');
+    input.focus();
+    return;
+  }
+  studentId = 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
   initWS();
   document.getElementById('name-section').style.display = 'none';
   document.getElementById('quiz-section').style.display = 'block';
@@ -347,81 +521,156 @@ function startQuiz() {
 }
 
 function renderQuestions() {
-  const container = document.getElementById('questions-container');
-  container.innerHTML = DIMENSIONS.map((dim, i) => `
-    <div class="dimension" id="dim-${i}">
-      <div class="dim-header">
-        <div class="dim-num">${i + 1}</div>
-        <div class="dim-title">${dim.title}</div>
+  const c = document.getElementById('questions-container');
+  c.innerHTML = DIMENSIONS.map((dim, di) => `
+    <div class="dim-card" id="dim-${di}">
+      <div class="dim-card-header">
+        <div class="dim-num">${di+1}</div>
+        <div class="dim-title-text">${dim.title}</div>
       </div>
-      <div class="criteria">
-        ${dim.criteria.map(c => `<p>${c}</p>`).join('')}
-      </div>
-      <div class="score-label">請為此維度評分（1 = 完全沒有，5 = 完全具備）</div>
-      <div class="score-row">
-        ${[1,2,3,4,5].map(v => `
-          <button class="score-btn" id="btn-${i}-${v}" onclick="selectScore(${i}, ${v})">
-            ${v}
-            <span class="label">${v === 1 ? '完全沒有' : v === 5 ? '完全具備' : ''}</span>
-          </button>
-        `).join('')}
-      </div>
+      ${dim.questions.map((q, qi) => `
+        <div class="sub-question">
+          <div class="sub-q-label">
+            <div class="sub-q-num">${di*2+qi+1}</div>
+            <div class="sub-q-text">${q}</div>
+          </div>
+          <div class="score-row">
+            ${[1,2,3,4,5].map(v => `
+              <button class="score-btn" id="btn-${di}-${qi}-${v}" onclick="selectScore(${di},${qi},${v})">
+                ${v}
+                <span class="hint">${v===1?'完全沒有':v===5?'完全具備':''}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
     </div>
   `).join('');
 }
 
-function selectScore(dimIdx, val) {
-  scores[dimIdx] = val;
+function selectScore(di, qi, val) {
+  scores[di][qi] = val;
   for (let v = 1; v <= 5; v++) {
-    const btn = document.getElementById(`btn-${dimIdx}-${v}`);
-    btn.classList.toggle('selected', v === val);
+    const b = document.getElementById(`btn-${di}-${qi}-${v}`);
+    if (b) b.classList.toggle('selected', v === val);
   }
-  const answered = scores.filter(s => s > 0).length;
-  document.getElementById('progress-bar').style.width = (answered / 5 * 100) + '%';
-  document.getElementById('progress-text').textContent = `已完成 ${answered} / 5 題`;
-  document.getElementById('submit-btn').disabled = answered < 5;
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = scores.flat().filter(s => s > 0).length;
+  const total = 10;
+  document.getElementById('progress-fill').style.width = (answered/total*100) + '%';
+  document.getElementById('progress-count').textContent = `${answered} / ${total} 題`;
+  const done = answered === total;
+  document.getElementById('submit-btn').disabled = !done;
+  document.getElementById('submit-hint').textContent = done ? '所有題目已完成，可以提交！' : `請完成所有 ${total} 道題目後提交`;
 }
 
 function submitQuiz() {
-  if (scores.some(s => s === 0)) return;
-  ws.send(JSON.stringify({ type: 'submit', id: studentId, name: studentName, scores }));
+  if (scores.flat().some(s => s === 0)) return;
+  // dimScores = sum of 2 questions per dimension (max 10 each)
+  const dimScores = scores.map(pair => pair[0] + pair[1]);
+  const total = dimScores.reduce((a,b) => a+b, 0);
+  ws.send(JSON.stringify({ type: 'submit', id: studentId, name: studentName, scores: dimScores, total }));
   document.getElementById('submit-btn').disabled = true;
   document.getElementById('submit-btn').textContent = '提交中…';
 }
 
 function showResult(data) {
   document.getElementById('quiz-section').style.display = 'none';
-  const sec = document.getElementById('result-section');
-  sec.style.display = 'block';
+  document.getElementById('result-section').style.display = 'block';
 
+  const total = data.total;
   document.getElementById('r-name').textContent = data.name + ' 的評測結果';
-  document.getElementById('r-score').textContent = data.total;
+  document.getElementById('r-score').textContent = total;
+  document.getElementById('r-max').textContent = '/ 50 分';
 
-  let levelClass, levelText, desc;
-  if (data.total >= 21) {
-    levelClass = 'level-mature'; levelText = '✅ 相對成熟';
+  let lvClass, lvText, desc;
+  // Scale: original /25 thresholds doubled → /50
+  if (total >= 42) {
+    lvClass = 'lv-mature'; lvText = '✅ 相對成熟';
     desc = '具備基本的防守底氣與產業不對稱優勢，可以進入下一階段的市場驗證。';
-  } else if (data.total >= 16) {
-    levelClass = 'level-warn'; levelText = '⚠️ 帶傷上陣';
+  } else if (total >= 32) {
+    lvClass = 'lv-warn'; lvText = '⚠️ 帶傷上陣';
     desc = '有明顯的核心短板（通常是人脈不夠或資金邊際太窄）。請立刻補足該維度，否則一進市場就會被放大的弱點擊穿。';
   } else {
-    levelClass = 'level-danger'; levelText = '🚨 危險盲動';
+    lvClass = 'lv-danger'; lvText = '🚨 危險盲動';
     desc = '目前的創業構想偏向浪漫幻想。請立刻停止實體投入，留在現有崗位累積產業實力與資金，現在啟動等於是在幫市場交學費。';
   }
 
-  const lvl = document.getElementById('r-level');
-  lvl.className = 'result-level ' + levelClass;
-  lvl.textContent = levelText;
+  const lvEl = document.getElementById('r-level');
+  lvEl.className = 'result-level ' + lvClass;
+  lvEl.textContent = lvText;
   document.getElementById('r-desc').textContent = desc;
 
-  document.getElementById('r-dim-scores').innerHTML = DIMENSIONS.map((dim, i) => {
+  // Dim grid (each dim max 10)
+  document.getElementById('r-dim-grid').innerHTML = DIMENSIONS.map((dim, i) => {
     const s = data.scores[i];
-    const cls = s <= 2 ? 'low' : s <= 3 ? 'mid' : 'high';
-    return `<div class="dim-score-item">
-      <div class="d-name">${dim.title}</div>
-      <div class="d-val ${cls}">${s}</div>
+    const cls = s >= 8 ? 'cv-high' : s >= 6 ? 'cv-mid' : 'cv-low';
+    return `<div class="ds-item">
+      <div class="ds-name">${dim.title}</div>
+      <div class="ds-val ${cls}">${s}</div>
+      <div class="ds-sub">/ 10</div>
     </div>`;
   }).join('');
+
+  // Radar
+  drawRadar(data.scores);
+}
+
+function drawRadar(dimScores) {
+  if (radarChart) { radarChart.destroy(); radarChart = null; }
+  const ctx = document.getElementById('radar-chart').getContext('2d');
+  radarChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['產業熟悉度', '人脈資源', '財務底線', '實戰閱歷', '動機目標'],
+      datasets: [{
+        label: '你的分數',
+        data: dimScores,
+        backgroundColor: 'rgba(245,197,24,0.15)',
+        borderColor: 'rgba(245,197,24,0.8)',
+        borderWidth: 2,
+        pointBackgroundColor: '#F5C518',
+        pointBorderColor: '#F5C518',
+        pointRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        r: {
+          min: 0, max: 10,
+          ticks: {
+            stepSize: 2,
+            color: '#3D4A5C',
+            font: { size: 10 },
+            backdropColor: 'transparent'
+          },
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          angleLines: { color: 'rgba(255,255,255,0.06)' },
+          pointLabels: {
+            color: '#8B96A8',
+            font: { size: 11, weight: '600' }
+          }
+        }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+}
+
+function resetQuiz() {
+  scores = [[0,0],[0,0],[0,0],[0,0],[0,0]];
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('student-name').value = '';
+  document.getElementById('name-alert').classList.remove('show');
+  document.getElementById('name-section').style.display = 'block';
+  if (radarChart) { radarChart.destroy(); radarChart = null; }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 </script>
 </body>

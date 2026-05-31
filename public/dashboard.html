@@ -311,9 +311,9 @@ function refresh(newId) {
 function updateSummary() {
   const n = submissions.length;
   document.getElementById('count-badge').textContent = `已收到 ${n} 份`;
-  document.getElementById('s-mature').textContent = submissions.filter(s => s.total >= 21).length;
-  document.getElementById('s-warn').textContent   = submissions.filter(s => s.total >= 16 && s.total < 21).length;
-  document.getElementById('s-danger').textContent = submissions.filter(s => s.total < 16).length;
+  document.getElementById('s-mature').textContent = submissions.filter(s => s.total >= 42).length;
+  document.getElementById('s-warn').textContent   = submissions.filter(s => s.total >= 32 && s.total < 42).length;
+  document.getElementById('s-danger').textContent = submissions.filter(s => s.total < 32).length;
   if (n === 0) { document.getElementById('s-avg').textContent = '—'; return; }
   const avg = (submissions.reduce((a, s) => a + s.total, 0) / n).toFixed(1);
   document.getElementById('s-avg').textContent = avg;
@@ -336,9 +336,9 @@ function updateDimBars() {
 }
 
 function updateDist() {
-  const mature = submissions.filter(s => s.total >= 21).length;
-  const warn   = submissions.filter(s => s.total >= 16 && s.total < 21).length;
-  const danger = submissions.filter(s => s.total < 16).length;
+  const mature = submissions.filter(s => s.total >= 42).length;
+  const warn   = submissions.filter(s => s.total >= 32 && s.total < 42).length;
+  const danger = submissions.filter(s => s.total < 32).length;
   const max = Math.max(mature, warn, danger, 1);
   document.getElementById('dc-danger').textContent = danger;
   document.getElementById('dc-warn').textContent   = warn;
@@ -366,11 +366,11 @@ function renderTable(newId) {
   const tbody = document.getElementById('student-table');
   tbody.innerHTML = list.map((s, idx) => {
     let lvlClass, lvlText;
-    if (s.total >= 21)      { lvlClass = 'lc-mature'; lvlText = '相對成熟'; }
-    else if (s.total >= 16) { lvlClass = 'lc-warn';   lvlText = '帶傷上陣'; }
+    if (s.total >= 42)      { lvlClass = 'lc-mature'; lvlText = '相對成熟'; }
+    else if (s.total >= 32) { lvlClass = 'lc-warn';   lvlText = '帶傷上陣'; }
     else                    { lvlClass = 'lc-danger';  lvlText = '危險盲動'; }
 
-    const scoreClass = s.total >= 21 ? 'high' : s.total >= 16 ? 'mid' : 'low';
+    const scoreClass = s.total >= 42 ? 'high' : s.total >= 32 ? 'mid' : 'low';
     const dots = s.scores.map(v => {
       const c = v >= 4 ? 'h' : v >= 3 ? 'm' : 'l';
       return `<div class="dd ${c}">${v}</div>`;
